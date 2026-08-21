@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ตารางเปรียบเทียบ & โหวตที่พักนครนายก (Nakhon Nayok Accommodations Sheet & Voting)</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-title-badge">
+        <i class="fas fa-shield-alt"></i> IP / Device Locked Voting System
+      </div>
+      <h1>🏡 สรุปเปรียบเทียบ & ระบบโหวตเลือกที่พักนครนายก</h1>
+      <p>รวบรวมข้อมูลราคา ห้องนอน ทำเล สิ่งอำนวยความสะดวก เพื่อประกอบการตัดสินใจของกลุ่ม (ล็อกโหวต 1 เครื่อง/IP สตรีคท์)</p>
+      
+      <div class="header-right-btns">
+        <button class="admin-badge-btn" id="adminLoginBtn">
+          <i class="fas fa-user-shield"></i> เข้าสู่ระบบ Admin
+        </button>
+        <button class="theme-toggle-btn" id="themeToggleBtn">
+          <i class="fas fa-sun"></i> Light Mode
+        </button>
+      </div>
+    </header>
+
+    <!-- Voter Name Identity Bar -->
+    <div class="voter-identity-bar">
+      <div class="voter-input-group">
+        <label for="voterNameInput"><i class="fas fa-user-circle"></i> ชื่อของคุณผู้ลงโหวต:</label>
+        <input type="text" id="voterNameInput" placeholder="ระบุชื่อของคุณ (เช่น สมชาย, นิว)...">
+      </div>
+      <div class="user-vote-status-badge" id="userVoteStatusBadge">
+        <!-- Dynamic vote status -->
+      </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon"><i class="fas fa-hotel"></i></div>
+        <div class="stat-info">
+          <h4>ตัวเลือกที่พักทั้งหมด</h4>
+          <div class="stat-value">8 แห่ง</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background: rgba(16, 185, 129, 0.2); color: #10b981;"><i class="fas fa-users"></i></div>
+        <div class="stat-info">
+          <h4>รองรับกลุ่มคน</h4>
+          <div class="stat-value">10 - 28 ท่าน</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background: rgba(245, 158, 11, 0.2); color: #f59e0b;"><i class="fas fa-tag"></i></div>
+        <div class="stat-info">
+          <h4>ช่วงราคา / คืน (วันหยุด)</h4>
+          <div class="stat-value">฿6,500 - ฿19,900</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background: rgba(244, 63, 94, 0.2); color: #f43f5e;"><i class="fas fa-poll"></i></div>
+        <div class="stat-info">
+          <h4>ผลโหวตรวม</h4>
+          <div class="stat-value" id="totalVotesBadge">0 คะแนน</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Voting Summary Bar -->
+    <div class="voting-summary-card">
+      <div class="voting-header">
+        <div class="voting-title">
+          <i class="fas fa-chart-bar" style="color: var(--primary);"></i>
+          สรุปอันดับผลการโหวตปัจจุบัน (Live Voting Leaderboard)
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <button class="reset-votes-btn" id="resetVotesBtn" title="เฉพาะ Admin เท่านั้น">
+            <i class="fas fa-lock"></i> รีเซ็ตโหวต (Admin Only)
+          </button>
+        </div>
+      </div>
+      <div class="leaderboard-list" id="leaderboardContainer">
+        <!-- Live Leaderboard items will render here -->
+      </div>
+    </div>
+
+    <!-- Tabs Navigation (Resorts vs History Log) -->
+    <div class="nav-tabs">
+      <button class="tab-btn active" id="tabBtnResorts">
+        <i class="fas fa-list-ul"></i> ตารางรายการที่พัก (ราคาวันหยุด)
+      </button>
+      <button class="tab-btn" id="tabBtnHistory">
+        <i class="fas fa-history"></i> ประวัติการโหวต (Voting History Log)
+      </button>
+    </div>
+
+    <!-- Section 1: Resorts Sheet / Cards -->
+    <div id="resortsSection">
+      <!-- Controls & Filters -->
+      <div class="controls-bar">
+        <div class="search-filter-group">
+          <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInput" placeholder="ค้นหาชื่อที่พัก, ทำเล, จุดเด่น...">
+          </div>
+          <div class="calc-group">
+            <i class="fas fa-calculator" style="color: var(--warning);"></i>
+            <span>คำนวณราคาเฉลี่ยต่อคน:</span>
+            <input type="number" id="groupSizeInput" value="20" min="1" max="50">
+            <span>ท่าน</span>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 10px; align-items: center;">
+          <button class="btn-secondary" id="exportCsvBtn">
+            <i class="fas fa-file-excel" style="color: #10b981;"></i> ดาวน์โหลด Sheet CSV
+          </button>
+          <div class="view-mode-group">
+            <button class="view-btn active" id="btnViewSheet">
+              <i class="fas fa-table"></i> ตาราง Sheet
+            </button>
+            <button class="view-btn" id="btnViewCard">
+              <i class="fas fa-th-large"></i> การ์ด
+            </button>
+          </div>
+        </div>
+
+        <div class="filter-tags">
+          <span style="font-size: 0.85rem; color: var(--text-sub); display: flex; align-items: center; gap: 4px;">
+            <i class="fas fa-filter"></i> ตัวกรอง:
+          </span>
+          <button class="tag-btn active" data-filter="all">ทั้งหมด (8)</button>
+          <button class="tag-btn" data-filter="pool">🏊 มีสระส่วนตัว</button>
+          <button class="tag-btn" data-filter="river">🌊 ติดริมลำธาร</button>
+          <button class="tag-btn" data-filter="breakfast">🍳 รวมอาหารเช้า</button>
+          <button class="tag-btn" data-filter="cap20">👥 รองรับ 20+ คน</button>
+          <button class="tag-btn" data-filter="budget">💰 ราคาประหยัด (&le;15k)</button>
+        </div>
+      </div>
+
+      <!-- Main Content Area (Sheet Table or Cards) -->
+      <div id="mainContentArea">
+        <!-- Dynamically Rendered -->
+      </div>
+    </div>
+
+    <!-- Section 2: Voting History Log -->
+    <div id="historySection" style="display: none;">
+      <div class="history-table-wrapper">
+        <h3 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 16px; color: var(--primary); display: flex; align-items: center; gap: 8px;">
+          <i class="fas fa-history"></i> ประวัติการโหวตของสมาชิกในกลุ่ม (Voting History Log)
+        </h3>
+        <div id="historyTableContainer">
+          <!-- History table dynamically rendered -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+      <p>🏡 ตารางสรุปข้อมูล & โหวตที่พักจังหวัดนครนายก | ระบบล็อกโหวต 1 เครื่อง/1 สิทธิ์แบบ Server-Side IP Identification</p>
+    </footer>
+  </div>
+
+  <!-- Admin Login Modal -->
+  <div class="modal-overlay" id="adminModal" onclick="if(event.target === this) closeAdminModal()">
+    <div class="modal-content" style="max-width: 420px; padding: 28px;">
+      <button class="modal-close-btn" onclick="closeAdminModal()">&times;</button>
+      <div style="text-align: center; margin-bottom: 20px;">
+        <i class="fas fa-user-shield" style="font-size: 2.5rem; color: var(--primary); margin-bottom: 8px;"></i>
+        <h3 style="font-size: 1.3rem; font-weight: 700;">เข้าสู่ระบบ Admin</h3>
+        <p style="font-size: 0.85rem; color: var(--text-sub);">กรอกรหัสผ่านผู้ดูแลระบบเพื่อจัดการผลโหวต</p>
+      </div>
+      <form id="adminLoginForm" onsubmit="handleAdminLogin(event)">
+        <div style="margin-bottom: 16px;">
+          <label style="font-size: 0.85rem; font-weight: 600; color: var(--text-main); display: block; margin-bottom: 6px;">รหัสผ่าน Admin (รหัสคือ: admin123):</label>
+          <input type="password" id="adminPasswordInput" placeholder="กรอกรหัสผ่าน..." style="width: 100%; padding: 10px 14px; background: rgba(0,0,0,0.25); border: 1px solid var(--border-color); border-radius: var(--radius-sm); color: var(--text-main); font-size: 1rem;">
+          <div id="adminLoginError" style="color: var(--accent); font-size: 0.8rem; margin-top: 6px; display: none;">รหัสผ่านไม่ถูกต้อง! (รหัสผ่านคือ admin123)</div>
+        </div>
+        <button type="submit" class="vote-btn" style="width: 100%; padding: 10px; font-weight: 700;">
+          <i class="fas fa-key"></i> ยืนยันเข้าสู่ระบบ
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Resort Text Detail Modal -->
+  <div class="modal-overlay" id="resortModal" onclick="if(event.target === this) closeModal()">
+    <div class="modal-content" style="max-width: 600px;">
+      <button class="modal-close-btn" onclick="closeModal()">&times;</button>
+      <h2 id="modalTitle" style="font-size: 1.3rem; font-weight: 700; margin-bottom: 16px; color: var(--primary);"></h2>
+      <div class="modal-details-grid" id="modalDetails">
+        <!-- Details -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
